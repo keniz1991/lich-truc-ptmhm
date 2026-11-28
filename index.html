@@ -2,7 +2,7 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#1c3550;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:linear-gradient(115deg,#123153,#2564a4);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 15px 30px}.wrap{max-width:850px;margin:auto}header small{font-weight:700;color:#c6e1ff;letter-spacing:.04em}h1{font-size:24px;margin:7px 0 5px}header p{font-size:12px;color:#dceaff;margin:0}main{max-width:850px;margin:-18px auto 20px;padding:0 12px}.picker{background:white;border:1px solid #dce6f1;border-radius:17px;padding:15px;box-shadow:0 4px 18px #123b6110}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field:last-child{margin-bottom:0}label{font-size:12px;font-weight:800;color:#506c87}select{display:block;width:100%;padding:11px 12px;background:#fff;border:1px solid #cddded;border-radius:10px;color:#173b62;font-size:15px;font-weight:650}#role{background:#eaf3ff;border-color:#91b7e6;font-size:17px;font-weight:800}.inactive{opacity:.55}.role-select-wrap{position:relative}.role-illustration{position:absolute;z-index:1;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;pointer-events:none}#role{padding-left:48px}#role.nurse-active{background:#fff0f7;border-color:#f5a1c6;color:#a51d60}#nurseRow:not(.inactive) label{color:#c52b78}.frame{width:100%;display:block;border:0;background:#f3f7fc;min-height:500px}.hide{display:none!important}.note{font-size:11px;color:#71859a;padding:9px 5px 0;text-align:center}
 #doctorMount,#nurseMount{width:100%;margin-top:12px;min-height:400px}
 #doctorMount[hidden],#nurseMount[hidden]{display:none!important}
-</style><style>#pullRefreshHint{position:fixed;z-index:9999;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translate(-50%,-150%);padding:9px 16px;border-radius:24px;background:#173a64;color:#fff;font:700 13px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 3px 14px #123b6140;transition:transform .18s ease;pointer-events:none;white-space:nowrap}#pullRefreshHint.show{transform:translate(-50%,0)}</style></head><body><div id="pullRefreshHint" aria-live="polite">↓ Kéo xuống để cập nhật ứng dụng</div>
+</style><style>#pullRefreshHint{position:fixed;z-index:9999;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translate(-50%,-150%);padding:9px 16px;border-radius:24px;background:#173a64;color:#fff;font:700 13px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 3px 14px #123b6140;transition:transform .18s ease;pointer-events:none;white-space:nowrap}#pullRefreshHint.show{transform:translate(-50%,0)}#updateRosterBtn{display:block;width:calc(100% - 24px);max-width:826px;margin:14px auto 16px;padding:14px 18px;border:0;border-radius:13px;background:linear-gradient(110deg,#1764ad,#2783c8);color:#fff;font-size:16px;font-weight:800;box-shadow:0 4px 12px #1b5b9b30;cursor:pointer}#updateRosterBtn:disabled{opacity:.7;cursor:wait}#updateRosterStatus{text-align:center;min-height:17px;margin:-9px 0 9px;font-size:12px;color:#52708e}</style></head><body><div id="pullRefreshHint" aria-live="polite">↓ Kéo xuống để cập nhật ứng dụng</div>
 <header><div class="wrap"><small>KHOA PHẪU THUẬT HÀM MẶT</small><h1>🗓️ Lịch trực toàn khoa</h1><p>Bác sĩ & điều dưỡng · Sử dụng offline · Không yêu cầu kích hoạt</p></div></header>
 <main><section class="picker">
 <div class="field"><label for="role">1. LỰA CHỌN LỊCH TRỰC</label><div class="role-select-wrap">
@@ -16,6 +16,7 @@
 <div class="field" id="doctorRow"><label for="doctorPicker">2. LỰA CHỌN BÁC SĨ</label><select id="doctorPicker"><option value="all">Tất cả bác sĩ</option><option value="T Linh">T Linh</option><option value="Bảo">Bảo</option><option value="Cường">Cường</option><option value="Giang">Giang</option><option value="Hoàng Anh">Hoàng Anh</option><option value="Huy">Huy</option><option value="Khánh">Khánh</option><option value="Phúc Minh">Phúc Minh</option><option value="Thịnh">Thịnh</option><option value="Tùng">Tùng</option><option value="Đ Thành">Đ Thành</option></select></div>
 <div class="field inactive" id="nurseRow"><label for="nursePicker">3. LỰA CHỌN ĐIỀU DƯỠNG</label><select id="nursePicker"><option value="">Tất cả điều dưỡng</option><option value="Tâm">Tâm</option><option value="Châm">Châm</option><option value="Châu">Châu</option><option value="Hoa B">Hoa B</option><option value="Hà A">Hà A</option><option value="Hà B">Hà B</option><option value="Hương">Hương</option><option value="Hường">Hường</option><option value="Hằng A">Hằng A</option><option value="Minh">Minh</option><option value="Quang">Quang</option><option value="Thắng">Thắng</option><option value="Việt">Việt</option><option value="Vân A">Vân A</option><option value="Vân B">Vân B</option></select></div>
 </section>
+<button id="updateRosterBtn" type="button">↻ Cập nhật lịch trực</button><div id="updateRosterStatus" aria-live="polite"></div>
 <div id="doctorMount"></div><div id="nurseMount" hidden></div>
 <p class="note">Ứng dụng một trang, dữ liệu lưu trực tiếp trong file · Không cần mạng · Tương thích Safari và Chrome trên điện thoại.</p></main>
 <template id="docTemplate"><style>
@@ -258,6 +259,41 @@ $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('monthSelect').
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   let registration = null, refreshing = false, startY = 0, tracking = false;
   const hint = document.getElementById('pullRefreshHint');
+  const updateBtn = document.getElementById('updateRosterBtn');
+  const updateStatus = document.getElementById('updateRosterStatus');
+  function checkRosterUpdate(){
+    if (updateBtn) { updateBtn.disabled=true; updateBtn.textContent='Đang kiểm tra cập nhật…'; }
+    if (updateStatus) updateStatus.textContent='Đang kết nối để kiểm tra lịch trực mới nhất.';
+    const finish = function(msg){
+      if (updateBtn) { updateBtn.disabled=false; updateBtn.textContent='↻ Cập nhật lịch trực'; }
+      if (updateStatus) updateStatus.textContent=msg;
+    };
+    navigator.serviceWorker.getRegistration('./').then(function(reg){
+      registration=reg;
+      if (!reg) return navigator.serviceWorker.register('./sw.js').then(function(x){registration=x;return x;});
+      return reg;
+    }).then(function(reg){
+      if (reg.waiting) { reloadWhenReady(); reg.waiting.postMessage({type:'SKIP_WAITING'}); return; }
+      let installed=false;
+      function watch(worker){
+        if (!worker) return;
+        worker.addEventListener('statechange',function(){
+          if (worker.state==='installed' && navigator.serviceWorker.controller) { installed=true; reloadWhenReady(); }
+        });
+        if (worker.state==='installed' && navigator.serviceWorker.controller) { installed=true; reloadWhenReady(); }
+      }
+      if (reg.installing) watch(reg.installing);
+      return reg.update().then(function(){
+        if (reg.installing) watch(reg.installing);
+        setTimeout(function(){
+          if (!installed && !refreshing) finish('Ứng dụng đã ở phiên bản mới nhất.');
+        },3000);
+      });
+    }).catch(function(){
+      finish('Không thể kiểm tra lúc này. Ông chủ thử lại khi có kết nối mạng.');
+    });
+  }
+  if (updateBtn) updateBtn.addEventListener('click',checkRosterUpdate);
   function reloadWhenReady(){
     if (refreshing) return;
     refreshing = true; hint.textContent = 'Đang cập nhật ứng dụng…'; hint.classList.add('show');
