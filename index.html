@@ -155,6 +155,8 @@ header{display:none!important}main{margin-top:0!important;padding-top:10px!impor
 <script>
 (function(){
 'use strict';
+try { window.ptmhRestore=JSON.parse(sessionStorage.getItem('ptmh-refresh-view')||'null'); sessionStorage.removeItem('ptmh-refresh-view'); } catch (_) {}
+window.ptmhView={};
 const role=document.getElementById('role'),dp=document.getElementById('doctorPicker'),np=document.getElementById('nursePicker');
 const roots={};
 for(const k of ['doc','nur']){
@@ -174,6 +176,8 @@ role.addEventListener('change',show);
 dp.addEventListener('change',()=>{role.value='doc';roots.doc.getElementById('doctor').value=dp.value;roots.doc.getElementById('doctor').dispatchEvent(new Event('change'));show()});
 np.addEventListener('change',()=>{role.value='nur';roots.nur.getElementById('nurse').value=np.value;roots.nur.getElementById('nurse').dispatchEvent(new Event('change'));show()});
 window.ptmhRoots=roots;
+const saved=window.ptmhRestore;
+if(saved){if(['doc','nur'].includes(saved.role))role.value=saved.role;if(saved.doc&&[...dp.options].some(o=>o.value===saved.doc.doctor))dp.value=saved.doc.doctor;if(saved.nur&&[...np.options].some(o=>o.value===saved.nur.nurse))np.value=saved.nur.nurse;}
 show();
 })();
 </script>
@@ -230,7 +234,7 @@ function render(){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  $('prev').disabled=month===months[0];$('next').disabled=month===months[months.length-1];
 }
-function switchMonth(delta){let i=months.indexOf(month)+delta;if(i<0||i>=months.length)return;month=months[i];selected='';render()}$('prev').onclick=()=>switchMonth(-1);$('next').onclick=()=>switchMonth(1);$('doctor').onchange=e=>{doctor=e.target.value;selected='';render()};document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('export').onclick=()=>{const target=data.filter(matches);const safe=s=>String(s).replace(/[\\;,\n]/g,c=>({'\\':'\\\\',';':'\\; ', ',':'\\,','\n':'\\n'}[c]||c));const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PTHM//Duty Calendar//VI','CALSCALE:GREGORIAN'];for(const e of target){let details=[];if(doctor==='all'||e.doctor===doctor)details.push(type(e)+' - '+e.doctor);if(e.assistant&&(doctor==='all'||e.assistant===doctor))details.push('Trực kèm: '+e.assistant);if(e.overtime&&(doctor==='all'||parts(e.overtime).includes(doctor)))details.push('Ngoài giờ: '+e.overtime);const date=e.date.replace(/-/g,'');const next=new Date(e.date+'T12:00:00');next.setDate(next.getDate()+1);const end=next.getFullYear()+String(next.getMonth()+1).padStart(2,'0')+String(next.getDate()).padStart(2,'0');ics.push('BEGIN:VEVENT','UID:'+date+'-'+encodeURIComponent(doctor)+'@pthm','DTSTAMP:20261028T000000Z','DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+end,'SUMMARY:'+safe(details.join(' | ')),'DESCRIPTION:'+safe(e.source),'END:VEVENT')}ics.push('END:VCALENDAR');const blob=new Blob([ics.join('\r\n')],{type:'text/calendar;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Lich_truc_'+(doctor==='all'?'tat_ca':doctor.replaceAll(' ','_'))+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};render()})();
+function switchMonth(delta){let i=months.indexOf(month)+delta;if(i<0||i>=months.length)return;month=months[i];selected='';render()}$('prev').onclick=()=>switchMonth(-1);$('next').onclick=()=>switchMonth(1);$('doctor').onchange=e=>{doctor=e.target.value;selected='';render()};document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('export').onclick=()=>{const target=data.filter(matches);const safe=s=>String(s).replace(/[\\;,\n]/g,c=>({'\\':'\\\\',';':'\\; ', ',':'\\,','\n':'\\n'}[c]||c));const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PTHM//Duty Calendar//VI','CALSCALE:GREGORIAN'];for(const e of target){let details=[];if(doctor==='all'||e.doctor===doctor)details.push(type(e)+' - '+e.doctor);if(e.assistant&&(doctor==='all'||e.assistant===doctor))details.push('Trực kèm: '+e.assistant);if(e.overtime&&(doctor==='all'||parts(e.overtime).includes(doctor)))details.push('Ngoài giờ: '+e.overtime);const date=e.date.replace(/-/g,'');const next=new Date(e.date+'T12:00:00');next.setDate(next.getDate()+1);const end=next.getFullYear()+String(next.getMonth()+1).padStart(2,'0')+String(next.getDate()).padStart(2,'0');ics.push('BEGIN:VEVENT','UID:'+date+'-'+encodeURIComponent(doctor)+'@pthm','DTSTAMP:20261028T000000Z','DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+end,'SUMMARY:'+safe(details.join(' | ')),'DESCRIPTION:'+safe(e.source),'END:VEVENT')}ics.push('END:VCALENDAR');const blob=new Blob([ics.join('\r\n')],{type:'text/calendar;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Lich_truc_'+(doctor==='all'?'tat_ca':doctor.replaceAll(' ','_'))+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};window.ptmhView.doc=()=>({month,doctor,tab,selected});const saved=window.ptmhRestore?.doc;if(saved){if(months.includes(saved.month))month=saved.month;if([...$('doctor').options].some(o=>o.value===saved.doctor))doctor=saved.doctor;if(['calendar','list'].includes(saved.tab))tab=saved.tab;selected=typeof saved.selected==='string'?saved.selected:'';$('doctor').value=doctor;}render()})();
 
 })();</script><script>(function(){
 const root=window.ptmhRoots.nur;
@@ -264,90 +268,34 @@ document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.da
 let cycles=rows.filter(r=>r.rest);$('cycles').innerHTML=cycles.length?cycles.map(r=>`<div class="cycle"><b>Tua bắt đầu ${pretty(r.date)}</b><small>Hai người nghỉ: ${r.rest}</small><small>Ngày trực đầu tua: ${dutyName(r,r.a)} – ${dutyName(r,r.b)}</small></div>`).join(''):'<p class="empty">Không có tua mới bắt đầu trong tháng này.</p>';detail()}
 function detail(){const r=byDate[selected];if(!r){$('detailBody').innerHTML='<p class="empty">Chọn một ngày có lịch trực.</p>';return}
 $('detailBody').innerHTML=`<div class="note">${pretty(r.date)}${holiday[r.date]?' · '+holiday[r.date]:''}</div><div class="big">${dutyName(r,r.a)} – ${dutyName(r,r.b)}</div><span class="tag ${r.receive?'':'gray'}">${r.receive?'Trực nhận bệnh nhân':'Trực không nhận bệnh nhân'}</span><span class="tag gray">${r.date.startsWith('2026')?'Lịch gốc':'Lịch dự kiến'}</span>${r.assistant?`<div style="margin-top:9px">Trực kèm: ${r.assistant}</div>`:""}${r.rest?`<div style="margin-top:9px"><span class="tag orange">Nghỉ tua: ${r.rest}</span></div>`:''}`}
-$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('monthSelect').onchange=e=>showMonth(y,+e.target.value);$('yearSelect').onchange=e=>showMonth(+e.target.value,m);nurse.onchange=render;document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.tab;render()});$('today').onclick=()=>{let n=new Date();showMonth(n.getFullYear(),n.getMonth()+1)};render();
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('monthSelect').onchange=e=>showMonth(y,+e.target.value);$('yearSelect').onchange=e=>showMonth(+e.target.value,m);nurse.onchange=render;document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.tab;render()});$('today').onclick=()=>{let n=new Date();showMonth(n.getFullYear(),n.getMonth()+1)};window.ptmhView.nur=()=>({y,m,tab,selected,nurse:nurse.value});const saved=window.ptmhRestore?.nur;if(saved){if(Number.isInteger(saved.y)&&saved.y>=2026&&saved.y<=2027&&Number.isInteger(saved.m)&&saved.m>=1&&saved.m<=12){y=saved.y;m=saved.m;}if(['calendar','list','cycle'].includes(saved.tab))tab=saved.tab;if(typeof saved.selected==='string')selected=saved.selected;if([...nurse.options].some(o=>o.value===saved.nurse))nurse.value=saved.nurse;}render();
 
 })();</script><script>
 (function(){
-  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
-  let registration = null, refreshing = false, startY = 0, tracking = false;
-  const hint = document.getElementById('pullRefreshHint');
-  const updateBtn = document.getElementById('updateRosterBtn');
-  const updateStatus = document.getElementById('updateRosterStatus');
-  function checkRosterUpdate(){
-    if (updateBtn) { updateBtn.disabled=true; updateBtn.textContent='Đang kiểm tra cập nhật…'; }
-    if (updateStatus) updateStatus.textContent='Đang kết nối để kiểm tra lịch trực mới nhất.';
-    const finish = function(msg){
-      if (updateBtn) { updateBtn.disabled=false; updateBtn.textContent='↻ Cập nhật lịch trực'; }
-      if (updateStatus) updateStatus.textContent=msg;
-    };
-    navigator.serviceWorker.getRegistration('./').then(function(reg){
-      registration=reg;
-      if (!reg) return navigator.serviceWorker.register('./sw.js').then(function(x){registration=x;return x;});
-      return reg;
-    }).then(function(reg){
-      if (reg.waiting) { reloadWhenReady(); reg.waiting.postMessage({type:'SKIP_WAITING'}); return; }
-      let installed=false;
-      function watch(worker){
-        if (!worker) return;
-        worker.addEventListener('statechange',function(){
-          if (worker.state==='installed' && navigator.serviceWorker.controller) { installed=true; reloadWhenReady(); }
-        });
-        if (worker.state==='installed' && navigator.serviceWorker.controller) { installed=true; reloadWhenReady(); }
-      }
-      if (reg.installing) watch(reg.installing);
-      return reg.update().then(function(){
-        if (reg.installing) watch(reg.installing);
-        setTimeout(function(){
-          if (!installed && !refreshing) finish('Ứng dụng đã ở phiên bản mới nhất.');
-        },3000);
-      });
-    }).catch(function(){
-      finish('Không thể kiểm tra lúc này. Ông chủ thử lại khi có kết nối mạng.');
-    });
-  }
-  if (updateBtn) updateBtn.addEventListener('click',checkRosterUpdate);
-  function reloadWhenReady(){
-    if (refreshing) return;
-    refreshing = true; hint.textContent = 'Đang cập nhật ứng dụng…'; hint.classList.add('show');
-    setTimeout(function(){ if (!navigator.serviceWorker.controller) location.reload(); }, 7000);
-  }
-  navigator.serviceWorker.addEventListener('controllerchange', function(){ if (refreshing) location.reload(); });
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js').then(function(reg){
-      registration = reg;
-      if (reg.waiting) reg.waiting.postMessage({type:'SKIP_WAITING'});
-      reg.update().catch(function(){});
-    }).catch(function(err){ console.warn('Offline cache:', err); });
-  });
-  document.addEventListener('touchstart', function(e){
-    if (window.scrollY <= 2 && e.touches && e.touches.length === 1) { startY=e.touches[0].clientY; tracking=true; } else tracking=false;
-  }, {passive:true});
-  document.addEventListener('touchmove', function(e){
-    if (!tracking || !e.touches || !e.touches.length) return;
-    const delta=e.touches[0].clientY-startY;
-    if (delta>12 && window.scrollY<=2) { hint.textContent=delta>90?'Thả tay để cập nhật ứng dụng':'↓ Kéo xuống để cập nhật ứng dụng'; hint.classList.add('show'); }
-  }, {passive:true});
-  document.addEventListener('touchend', function(e){
-    if (!tracking) return; tracking=false;
-    const endY=e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientY : startY;
-    const delta=endY-startY;
-    if (delta>90 && window.scrollY<=2) {
-      hint.textContent='Đang kiểm tra bản cập nhật…'; hint.classList.add('show');
-      if (!registration) { location.reload(); return; }
-      let updateFound=false;
-      function watch(worker){
-        if (!worker) return;
-        worker.addEventListener('statechange', function(){ if (worker.state==='installed' && navigator.serviceWorker.controller) { updateFound=true; reloadWhenReady(); } });
-        if (worker.state==='installed' && navigator.serviceWorker.controller) { updateFound=true; reloadWhenReady(); }
-      }
-      if (registration.waiting) { registration.waiting.postMessage({type:'SKIP_WAITING'}); reloadWhenReady(); return; }
-      if (registration.installing) watch(registration.installing);
-      registration.update().then(function(){
-        if (registration.installing) watch(registration.installing);
-        setTimeout(function(){ if (!updateFound && !refreshing) { hint.textContent='Ứng dụng đã ở phiên bản mới nhất'; setTimeout(function(){hint.classList.remove('show');},1400); } },2500);
-      }).catch(function(){ hint.textContent='Không thể kiểm tra cập nhật'; setTimeout(function(){hint.classList.remove('show');},1800); });
-    } else { hint.classList.remove('show'); }
-  }, {passive:true});
-  document.addEventListener('touchcancel', function(){ tracking=false; hint.classList.remove('show'); }, {passive:true});
+ const hint=document.getElementById('pullRefreshHint'), btn=document.getElementById('updateRosterBtn'), status=document.getElementById('updateRosterStatus');
+ let busy=false,startY=0,tracking=false;
+ if(window.ptmhRestore){if(status)status.textContent='Đã tải lại lịch trực.';const y=window.ptmhRestore.scroll;if(Number.isFinite(y))requestAnimationFrame(()=>window.scrollTo(0,y));}
+ async function refresh(){
+  if(busy)return;busy=true;if(btn){btn.disabled=true;btn.textContent='Đang cập nhật…';}if(status)status.textContent='Đang tải lịch trực mới nhất…';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{
+   const url=new URL('./index.html',location.href);
+   const response=await fetch(url,{cache:'reload',signal:controller.signal});
+   if(!response.ok||response.headers.get('X-PTMHM-Offline')==='1')throw Error('offline');
+   const html=await response.text();
+   if(!html.includes('nurTemplate')||!html.includes('docTemplate'))throw Error('invalid roster');
+   const state={role:document.getElementById('role').value,doc:window.ptmhView.doc?.(),nur:window.ptmhView.nur?.(),scroll:window.scrollY};
+   sessionStorage.setItem('ptmh-refresh-view',JSON.stringify(state));
+   if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration('./').then(reg=>reg?.update()).catch(()=>{});
+   location.reload();
+  }catch(e){busy=false;if(btn){btn.disabled=false;btn.textContent='↻ Cập nhật lịch trực';}if(status)status.textContent='Chưa tải được lịch mới. Lịch đang xem được giữ nguyên.';if(hint)hint.classList.remove('show');}
+  finally{clearTimeout(timer);}
+ }
+ if(btn)btn.addEventListener('click',refresh);
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ document.addEventListener('touchstart',e=>{tracking=window.scrollY<=2&&e.touches.length===1;if(tracking)startY=e.touches[0].clientY;},{passive:true});
+ document.addEventListener('touchmove',e=>{if(tracking&&hint&&e.touches.length&&e.touches[0].clientY-startY>12){hint.textContent='↓ Kéo xuống để cập nhật lịch';hint.classList.add('show');}},{passive:true});
+ document.addEventListener('touchend',e=>{if(!tracking)return;tracking=false;if(hint)hint.classList.remove('show');if(e.changedTouches.length&&e.changedTouches[0].clientY-startY>90&&window.scrollY<=2)refresh();},{passive:true});
+ document.addEventListener('touchcancel',()=>{tracking=false;if(hint)hint.classList.remove('show');},{passive:true});
 })();
 </script></body></html>
